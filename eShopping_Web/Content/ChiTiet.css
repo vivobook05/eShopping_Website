@@ -1,0 +1,39 @@
+﻿
+<style >
+/* STYLE CHO TRANG CHI TIẾT (bạn có thể bỏ vào ChiTiet.css) */
+.main-img-box {
+    width: 100%;
+    height: 420px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fafafa;
+}
+
+.main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumb-list img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    margin-right: 8px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.active-thumb {
+    border-color: #28a745 !important;
+}
+
+.price-tag {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2ecc71;
+}
+
+</style >

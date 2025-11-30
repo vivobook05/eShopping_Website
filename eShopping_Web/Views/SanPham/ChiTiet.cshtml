@@ -1,0 +1,168 @@
+﻿@model eShopping_Web.Models.SanPham
+<link href="~/Content/ChiTiet.css" rel="stylesheet" />
+
+<div class="container py-4">
+    <div class="row">
+
+        <!-- ================= HÌNH ẢNH SẢN PHẨM ================= -->
+        <div class="col-lg-6 mb-3">
+            <div class="main-img-box">
+                <img src="@Model.HinhAnh" class="main-img" id="mainImage" />
+            </div>
+
+            <!-- Nếu sau này có nhiều ảnh thì chỉ cần thêm vào list -->
+            <div class="thumb-list mt-3">
+                <img src="@Model.HinhAnh" class="thumb active-thumb" onclick="changeImage(this)">
+                <img src="@Model.HinhAnh" class="thumb" onclick="changeImage(this)">
+                <img src="@Model.HinhAnh" class="thumb" onclick="changeImage(this)">
+            </div>
+        </div>
+
+        <!-- ================= THÔNG TIN SẢN PHẨM ================= -->
+        <div class="col-lg-6">
+            <h2 class="fw-bold">@Model.TenSP</h2>
+
+            <!-- Mã SP -->
+            <p class="text-muted mb-2">Mã sản phẩm: <b>@Model.MaSP</b></p>
+
+            <!-- GIÁ BÁN -->
+            <div class="price-tag mb-2">
+                @String.Format("{0:N0} đ", Model.DonGia)
+            </div>
+
+            <!-- ĐÁNH GIÁ -->
+            <div class="rating-box mb-2">
+                <span class="stars">
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-regular fa-star text-warning"></i>
+                </span>
+                <span class="text-muted">(120 đánh giá)</span>
+            </div>
+
+            <!-- TÌNH TRẠNG -->
+            <div class="stock-box mb-2">
+                @if (Model.SoLuongTon > 0)
+                {
+                    <span class="text-success fw-bold">
+                        ✔ Còn hàng: @Model.SoLuongTon sản phẩm
+                    </span>
+                }
+                else
+                {
+                    <span class="text-danger fw-bold">✖ Hết hàng</span>
+                }
+            </div>
+
+            <!-- HÃNG SẢN XUẤT -->
+            <p><b>Hãng sản xuất:</b> @Model.HangSX</p>
+
+            <!-- MÔ TẢ -->
+            <p><b>Mô tả:</b> @Model.MoTa</p>
+
+            <!-- THÔNG SỐ KỸ THUẬT -->
+            <p><b>Thông số kỹ thuật:</b> @Model.ThongSo</p>
+
+            <!-- NÚT MUA -->
+            @if (Model.SoLuongTon > 0)
+            {
+                <button type="button"
+                        class="btn btn-success btn-lg mt-3 btn-them-gio"
+                        data-id="@Model.MaSP">
+                    <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+            }
+            else
+            {
+                <button class="btn btn-secondary btn-lg mt-3" disabled>
+                    <i class="fa-solid fa-ban"></i> Hết hàng
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ================= SCRIPTS BẮT BUỘC ================= -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // đổi ảnh chính khi bấm thumbnail
+    function changeImage(el) {
+        document.getElementById("mainImage").src = el.src;
+
+        document.querySelectorAll('.thumb').forEach(i => i.classList.remove('active-thumb'));
+        el.classList.add('active-thumb');
+    }
+
+    // thêm vào giỏ hàng AJAX
+    $(document).ready(function () {
+        $('body').on('click', '.btn-them-gio', function (e) {
+            e.preventDefault();
+
+            var id = $(this).data('id');
+
+            $.ajax({
+                url: '/GioHang/ThemVaoGio',
+                type: 'POST',
+                data: { maSP: id },
+                success: function (res) {
+
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: res.status ? 'success' : 'error',
+                        title: res.message,
+                        showConfirmButton: false,
+                        timer: 1800,
+                        timerProgressBar: true,
+                    });
+                },
+                error: function () {
+                    Swal.fire("Lỗi", "Không thể kết nối server!", "error");
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    /* STYLE CHO TRANG CHI TIẾT (bạn có thể bỏ vào ChiTiet.css) */
+
+    .main-img-box {
+        width: 100%;
+        height: 420px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fafafa;
+    }
+
+    .main-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .thumb-list img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        margin-right: 8px;
+        border-radius: 8px;
+        border: 2px solid transparent;
+        cursor: pointer;
+    }
+
+    .active-thumb {
+        border-color: #28a745 !important;
+    }
+
+    .price-tag {
+        font-size: 30px;
+        font-weight: bold;
+        color: #2ecc71;
+    }
+</style>
